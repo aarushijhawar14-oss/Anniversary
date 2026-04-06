@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Love Letters 💌💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Dancing+Script:wght@400;600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffe6f2, #e6ccff, #fff5cc);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(4, 120px);
+  gap: 20px;
+  justify-content: center;
+  align-content: center;
+  height: 100vh;
+}
+
+.card {
+  width: 120px;
+  height: 140px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+.card:hover .inner {
+  transform: rotateY(180deg);
+}
+
+.front, .back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.front {
+  background: linear-gradient(145deg, #ff99cc, #ff4da6);
+  color: white;
+  font-size: 30px;
+  font-family: 'Pacifico', cursive;
+}
+
+.back {
+  background: white;
+  transform: rotateY(180deg);
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.envelope {
+  width: 300px;
+  height: 200px;
+  background: #ffb3d9;
+  position: relative;
+  border-radius: 10px;
+}
+
+.flap {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #ff80bf;
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+  transition: transform 1s;
+}
+
+.envelope.open .flap {
+  transform: rotateX(180deg);
+}
+
+.letter {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#fff8dc, #ffe4e1);
+  padding: 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  transform: scale(0);
+  opacity: 0;
+  transition: all 1s ease;
+  overflow-y: auto;
+}
+
+.letter.show {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.gallery {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.gallery img {
+  width: 220px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.letter h2 {
+  font-family: 'Pacifico', cursive;
+  color: #ff4da6;
+  font-size: 34px;
+}
+
+.letter p {
+  font-family: 'Dancing Script', cursive;
+  font-size: 24px;
+  max-width: 700px;
+  white-space: pre-line;
+}
+
+.close {
+  margin-top: 30px;
+  background: #ff66a3;
+  border: none;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+.heart {
+  position: fixed;
+  color: pink;
+  animation: float 5s linear infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-10vh); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<audio id="music" src="your-song.mp3" loop></audio>
+
+<div id="intro" style="position:fixed;width:100%;height:100%;background:linear-gradient(135deg,#ffe6f2,#e6ccff,#fff5cc);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:10;">
+  <h1 style="font-family:'Pacifico';font-size:40px;color:#ff4da6;">Happy 1st Laddoooo 💖</h1>
+  <p style="font-family:'Dancing Script';font-size:24px;max-width:600px;">
+    It's been one whole year humein saath mein 🥹<br>
+    Aur kitni saari pyaari pyaari memories banayi na humein!! 💕<br><br>
+    Chal relive kare?? 😚
+  </p>
+  <div style="margin-top:20px;">
+    <button onclick="startExperience(true)" style="padding:10px 20px;margin:10px;border:none;border-radius:20px;background:#ff66a3;color:white;cursor:pointer;">Yes 💘</button>
+    <button id="noBtn" onclick="startExperience(false)" style="padding:10px 20px;margin:10px;border:none;border-radius:20px;background:#ccc;cursor:pointer;position:relative;">No 😒</button>
+  </div>
+</div>
+
+<div class="container" id="container" style="display:none;"></div>
+
+<div class="modal" id="modal">
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+  </div>
+</div>
+
+<div class="letter" id="letter">
+  <div class="gallery" id="gallery"></div>
+  <h2 id="title"></h2>
+  <p id="message"></p>
+  <button class="close" onclick="closeModal()">Close 💖</button>
+</div>
+
+<script>
+const data = [
+  { title: "First Chocolate & Rose 🍫🌹", message: "Date to yaad nahi par ye humesha yaad rahega ki tu mere liye ek reel bhejne pe rose aur chocolate leke aaya tha🫠, Tu kitna sweet hai ye ussi din pata chal gaya tha🤭,aur sharmaya to itna tha baapre😂Sirf ek chocolate ka baat  nahi hai its all about the consistent efforts jo tu mere liye daalta hai..I love you for that merrii cupcakee😘😘❤️", images:["images/chocolate1.jpg"]},
+  { title: "First Date 💖", message: "Ye date to bhaisaab main kya hii bolu THE GREAT ST.MOUNT! Uss din to ekdum mixed feeling tha sachmein..ek tareeke se lag raha tha kitna pyaara ladka hai aur ek baar lag raha tha ki kitna creep hai😂🫠.Par jis tareeke se tu mujhe convince kara tha auto mein, babby too good pehli baar mein laga attraction hai chhor dega par tera constant effort really paid off!!💕😉  ", images: ["images/date1.jpg","images/date2.jpg"] },
+  { title: "First Holi 🌸", message: "Yaad hai apan kaise gaal se gaal colour lagane ka plan kare the😂🤭 Wo to hota rahega par ek baat to pata chal gayi thi uss din ki mere life mein colour laane wala aur mereko happy happy rakhne wala tu hii hai❤️😘.(Photo mein mat jaana feelings pe jaana kyunki iss saal wali photo aapne bheji nahi mereko pichle saal ki lagani padi ,aur btw sabki holi aesthetic nahi hoti aur humlog ki to bilkul nahi😂😎)", images: ["images/holi1.jpg"] },
+  { title: "First Diwali💖", message: "Ahemmmm Ahemmmm👀 isme to zara dil thaam ke baithna padega janab yahin se aapka dil fisalna shuru hua tha hainnaaaa🤭 Itni bhi koi sundar nahi thi main pata nahi kya dekh ke pasand kar liya🫠par ab jab wada kiya to nibhana padegaa.... Nibhaega naa??🫠 Photo nahi khichwaya tha na mere saath pichle saal isiliye crop karke daalna pada aur iss saal to aap hii nahi the🙃", images: ["images/diwali1.jpg"] },
+  { title: "First Proposal 💖", message: "Finally one year ago on 8th April 2025, hum officially propose kare, destination apni library, time shaam ko 6 bajke kuch minute if I am not wrong aur mera sabse favourite insaan mere bagal main mera haath pakda hua tha🫠... Mere life ka sabse accha yes jo maine bola hoga aaj tak..I really really adore you just the way you are!! Aise hii rehna mere saath hamesha❤️ baaki koi jaankari ke liye ki main aapse kitna pyaar karti hu refer the letter I gave you😉😋", images: ["images/proposal1.jpg"] },
+  { title: "First Fight 💖", message: "Ladna manana to chalta rehna chahiye hainaaa🫠tu manata hai isiiye main gussa hoti hu kyunki tera manana accha lagta hai🫠aise hii manate rehna aur main aise hii gussa hote rahungi aur tu mere liye letter likhna message mein doodles bana ke bhejte rehna okayyy??🫠🤭....aur chocolates aur flowers bhi leke aana pleaseeee🫠..Aur promise bhalehii kitna bhi bada jhagda hojaaye main hamesha tere saath rahungi❤️.", images: ["images/fight1.jpg","images/fight2.jpg","images/fight3.jpg","images/fight4.jpg","images/fight5.jpg"] },
+  { title: "First Hug 🤗", message: "6th April!!...This was the first time waise to mujhe pata hii tha par jab hum pehli baar hug kiye mujhe samajh mein aaya thst I chose a gentleman. Mereko haath lagane se pehle jo aadmi kaanp raha ho wo mereko kitne pyaar se rakhega just imagine!!🥹..I crave for your hugs because it feels like home❤️..mere paas first hug ki photo to nahi hai but attaching a similar one jo humko humare first hug ki yaad dilayega..🫂", images: ["images/hug1.jpg", "images/hug2.jpg"] },
+  { title: "First Kiss 💋", message: "10th April Hidden Lake🤭 First drive after being commited..aur humne kya kiyaaaa??? FIRST KISS💋..Accha tha naa!!🤭Yaad hai main mana kar rahi thi ki main muh nahi kholungi aur phir jab kiss kare tab to bhaisaab 3 din tak sense ho raha tha ki kuch bada hua hai😂🤭...Par wo tha bhi to mast hainnaaaa🫠", images: ["images/kiss1.jpg","images/kiss2.jpg"] },
+  { title: "First Movie 🎬", message: "Chal babyy jaldi se bata apan first movie kaun si gaye the??😗Nahi yaad??Hawwwwwww...🫠🫠areeee thoda sa yaad kar yaar yaad aa jaayega mereko message mein batana okayy🤭🤭..Ohh by the way humlog ko mall mein same white tshirt mili thi yaad hai??Twinning kiye the apan🤭🤭 putting photo for reference😁(waise bohot glowup hua hai apna I must say🤭, first and recent movie date😘) ", images: ["images/movie1.jpg", "images/movie2.jpg","images/movie3.jpg"] },
+  { title: "First Train Journey 🚆", message: "Ye to sachmein mera most favourite rahega sab hii kuch favourite hai par phir bhi pucho kyuuuuu...😗...areee iska answer to tujhe pata hona hii chaiye🤭..apna first cuddle train mein hii to hua tha🫠kitna mast chipak ke baithe the na aur soyi soyi bhi kiye the kitne pyaar se🫠 aur tu mujhe apne haath se khana bhi khilaya tha jabki mera ekdum khane ka mann nahi tha😘❤️ thank youu mera itna saara dhyaan rakhne ke liye❤️🥹.... aage bhi bohot saara travel karenge okay aur next time jab apna authority hoga to coup book karenge😘🤭(Sorry mere paas apne first train journey ka photos nahi hai bass videos hai aur mujhe video daalna nahi aata😭 par ye second wali bhi acchi thi haina hainaaa🫠)", images: ["images/train1.jpg"] },
+  { title: "First Flight Journey ✈️", message: "First flight journey...Chennai to Kolata!! Bhagwaan jii bhi kitne mast haina saath mein rakhna hota hai to kaise bhi rakh hii lete hai..batao warna ek hii jagah pe jaana phir wahan pe bhi chuo chup ke milna koi asan baat hai kya🤭🤭...waise tereko pata hai ye flight meri tere saath aur bade hone ke baad first flight thi to ofcourse mere liye to bohot special hogi hii.. I hope tere loye bhi utni hii special thi ye flight🥰....arreee ujjal bhi to tha apne saath aur wo ladki yaad hai mere bagal mein baithi thi😂 aur adding my fav photo of yours jab tu mujhse milke howrah bridge pe photo liya tha🤭", images: ["images/flight1.jpg", "images/flight2.jpg", "images/flight3.jpg"] },
+  { title: "First Stay 🏡", message: "Ye to feeling hii alag hai jo shayad na main express kar sakti hu aur i guess na tu par hum dono ko pata hai ye ek raat humare liye kya thi🫠aur sirf physical sense main nahi tere saath hona itna safe tha itna accha tha ki mujhe laga hii nahi main tere saath pehli baar soyi soyi kiya🫠jab tu mujhe tight se pakad ke soya tha omgggg main words mein to nahi bata sakti par ekdum out of the world tha🫠Mereko aise bohot saare sleepovers karne hai babyy tere saath please shaadi ke baad aise hii apne paas chipka ke sulana😘🤭 aur sone ke jagah bhi ofcourse bohot kuch kiya humne jo shayad yahan batana sahi nahi hai to uske liye personal mein milna🤭🙈", images: ["images/stay1.jpg","images/stay2.jpg","images/stay3.jpg","images/stay4.jpg"] },
+  { title: "First Valentine 💘", message: "Waise to humne decide kara tha ki humlog valentine nahi manayenge parrr me being me heheeee main sunti thodi hu phir humne ek dusre ko roses diye chocolates diye aur hum chengalpattu bhi gaye the rose day ke din tab babyy ne mujhe gajra diya tha hainaaa babyyy😘😘theeennkk youuuu❤️❤️😘 aurrr valentine pe hum ujjal ke ghar gaye the cold coffee bhi piye the aur mast mast photos bhi liye thee🫠❤️😘 Mera forever Valentine banega na babyy?? Mana mat karna please pleasee warna main royi royi karungaa🫠🫠", images: ["images/valentine1.jpg", "images/valentine2.jpg"] },
+  { title: "First Beach Date 🏖️", message: "Hum dono ko hii beaches bohot pasand hai par humne sabse last date hii beach date kari😂😂par jiss din kare waahh maza hii aa gaya tha hainaa babyy itna saara baarish phir chipak e tent mein khade hona🤭🤭phir bhutta bhi khaye the aur burger bhi khaye the tasty tasty😋.. waise to maine sabse pehle tujhe beach pe hii pasand kar liya tha par tab tak official nahi tha to usko count nahi karenge okaayy🫠aur ek baar humlog beach gaye the apne friends ke saath sundar sundar ready hoke tab iscon bhi gaye the aur ecr beach bhi kitna mast tha na babyy wo🫠🫠Mere saath phir se beach chalega??❤️🫠", images: ["images/beach1.jpg","images/beach2.jpg","images/beach3.jpg" ] },
+  { title: "Us 💕", message: "Babbyy thank you so much for existing❤️..tu mere life ka sabse best part hai.. to kya hua hum ladte hai gussa bhi hote hai tu thoda sa khadus bhi hai😂par tere jaisa koi bhi nahi hai..Tu bohot zyada accha hai aur ekdum waisa hai jaisa main apna partner sochi thi..Abhi to bass 1 saal hua hai obviously a big milestone to celebrate not enough to know you...tere saath to jitna bhi time spend karo kam hii lagta hai to agar aage 100 saal tak bhi mujhe tere saath rehna hoga to mana mat karna okayy🫠 Tu mera bohot pyaara babyy hai laddoo and I really really reallyy love love you sirf bolne ke liye nahi main sachmein karti hu... aur hamesha karte rahungi.. Aur for your kind information main ye sab baar baar isiliye bolti hu taaki tu kisi aur ke paas nahi jaaye🫠😂..Babby bhale hii koi kuch bhi bole main tere saath hamesha hu❤️Tu bohot important hai mere liye yarr, tere bina to main apna ek ghanta bhi nahi imagine kar sakti aisa lagta hai kab mera laddoo aayega mujhse baat karega kab main chatar patar bolungi🫠Ho sakta hai main kabhi kabhi rude ho jaati hu tujhe samajh nahi paati hu par iska matlab ye nahi ki main tujhse pyaar nahi karti tu hamesha mera hero rahega laddoo😘😘Tere saath ghumne jaana walks pe jaana sabkuch itna accha lagta hai naa aisa lagta hai mereko kahin kuch dekhne ki zarurat nahi hai kyunki babyy hai na wo sambhal lega...haan main tera kaam nahi kar paati par wo bhi main jaan ke nahi karti babyy please galat mat lena main tere liye kuch bhi kar sakti hu par kabhi kabhi mera dimaag nahi kaam karta babyy uske liye verryy sorryy🫠🫠..Please mere saath aise hii rehna aur zyada nahi likh paaungi royi royi aa rahi hai🫠aur mere jaisi din bhar rone wali ladki ko sambhal lena kyunki main aur kisi pe itna trust aur kisi se itna pyaar nahi karti jitna tujhse karti hu..Babbyy kabhi main tereko hurt kari hou ya kabhi disrespect kari hou to uske liye bohot saara sorryy aurr meri taraf se mere pyaarreee laddoo ko bohot bohot saaraaa pyaarrrr😘😘😘😘❤️❤️.Jo karna hai kar babyy main tere saath hu hamesha😘😘❤️ ", images: ["images/us1.jpg"] },
+  { title: "END NOTE ❤️", message: "Laddoo I love you bohott saara.. Tu meri jaan hai❤️...main isme jitna ho saka apni memories daalne ki koshish kari baaki jo humare moments hai uska photo laga rahi hu..Hope you liked it❤️ye wala collage valentines day ka hai dont mind heehee🫠🫠 Bohot saari cheezein bach gayi jaise first khana jo tu mere liye banaya tha first breakfast, first park visit par itna saara photos nahi hai par mujhe yaad sab hai babyy..Thank you so so much mere saath humesha rehne ke liye aur thank you so much mereko itna pyaara karne ke liye.. I am so grateful to have you in my life❤️🧿", images: ["images/forever.jpg"] }
+];
+
+const container = document.getElementById("container");
+const modal = document.getElementById("modal");
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+const title = document.getElementById("title");
+const message = document.getElementById("message");
+const gallery = document.getElementById("gallery");
+
+function startExperience(answer) {
+  if (!answer) {
+    const msg = document.createElement("div");
+    msg.innerText = "Areee 😏 itna bhi kya sochna… dubara try karo naaa 💖";
+    msg.style.position = "fixed";
+    msg.style.bottom = "50px";
+    msg.style.left = "50%";
+    msg.style.transform = "translateX(-50%)";
+    msg.style.background = "#ff4da6";
+    msg.style.color = "white";
+    msg.style.padding = "12px 22px";
+    msg.style.borderRadius = "25px";
+    msg.style.fontFamily = "Dancing Script";
+    msg.style.fontSize = "22px";
+    msg.style.zIndex = "20";
+
+    document.body.appendChild(msg);
+
+    setTimeout(() => {
+      msg.remove();
+    }, 2200);
+
+    return;
+  }
+
+  // YES BUTTON EXCITEMENT
+  const yay = document.createElement("div");
+  yay.innerText = "YAAAAYYYYY 😍💖 I knew itttt!!!";
+  yay.style.position = "fixed";
+  yay.style.top = "50%";
+  yay.style.left = "50%";
+  yay.style.transform = "translate(-50%, -50%) scale(0)";
+  yay.style.background = "#ff66a3";
+  yay.style.color = "white";
+  yay.style.padding = "20px 30px";
+  yay.style.borderRadius = "30px";
+  yay.style.fontFamily = "Pacifico";
+  yay.style.fontSize = "28px";
+  yay.style.zIndex = "20";
+  yay.style.transition = "all 0.6s ease";
+
+  document.body.appendChild(yay);
+
+  setTimeout(() => {
+    yay.style.transform = "translate(-50%, -50%) scale(1.2)";
+  }, 100);
+
+  setTimeout(() => {
+    yay.style.transform = "translate(-50%, -50%) scale(0)";
+  }, 1400);
+
+  setTimeout(() => {
+    yay.remove();
+    document.getElementById("intro").style.display = "none";
+    container.style.display = "grid";
+  }, 1800);
+}
+
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = Math.random() * 20 + 10 + "px";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 5000);
+}, 500);
+
+data.forEach((item) => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  card.innerHTML = `
+    <div class="inner">
+      <div class="front">💌</div>
+      <div class="back">?</div>
+    </div>
+  `;
+
+  card.onclick = () => {
+    modal.style.display = "flex";
+    envelope.classList.remove("open");
+    letter.classList.remove("show");
+
+    title.innerText = item.title;
+    message.innerText = item.message;
+
+    gallery.innerHTML = "";
+    item.images.forEach(src => {
+      const img = document.createElement("img");
+      img.src = src;
+      gallery.appendChild(img);
+    });
+
+    setTimeout(() => envelope.classList.add("open"), 300);
+
+    setTimeout(() => {
+      modal.style.display = "none";
+      letter.classList.add("show");
+    }, 1300);
+
+    document.getElementById("music").play();
+  };
+
+  container.appendChild(card);
+});
+
+// Naughty moving NO button 😏
+const noBtn = document.getElementById("noBtn");
+
+noBtn.addEventListener("mouseover", () => {
+  const x = Math.random() * (window.innerWidth - 120);
+  const y = Math.random() * (window.innerHeight - 50);
+
+  noBtn.style.position = "fixed";
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+});
+
+function closeModal() {
+  letter.classList.remove("show");
+}
+</script>
+
+</body>
+</html>
